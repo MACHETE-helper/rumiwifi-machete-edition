@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Перевод меню · MiWiFi RU</title>
+<link rel="icon" href="icon32.png">
+<link rel="stylesheet" href="panel.css">
+<script defer src="dictionary.js"></script>
+<script defer src="translate.js"></script>
+<script defer src="panel.js"></script>
+</head>
+<body>
+<header><div class="width"><div class="brand"><img src="icon48.png" alt="" width="34" height="34">MiWiFi RU</div><span class="address">Redmi AC2100 <span>·</span> 192.168.31.1</span></div></header>
+<main class="width">
+  <div class="top"><h1>Перевод меню</h1><span id="status" role="status">Поиск вкладки…</span></div>
+  <p class="intro">Оставь эту вкладку открытой и пройдись по меню роутера. Здесь появятся китайские подписи, для которых пока нет перевода.</p>
+  <section>
+    <nav><button class="tab" id="untranslated" aria-pressed="true">Без перевода <span id="num">0</span></button><button class="tab" id="custom" aria-pressed="false">Мой словарь <span id="ownNum">0</span></button><button id="scan" class="flat">Проверить ещё раз</button></nav>
+    <div id="empty"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10q0-3 3-3h30q3 0 3 3v22q0 3-3 3H22l-10 7v-7H9q-3 0-3-3z"/><path d="m16 21 5 5 11-11"/></svg><h2 id="emptyTitle">Проверяем страницу…</h2><p id="emptyMessage"></p></div>
+    <div id="table" hidden>
+      <div class="row heading"><span>Китайский</span><span>Русский</span></div>
+      <div id="rows"></div>
+      <div class="actions"><button id="download" class="flat">Скачать список .txt</button><span class="grow"></span><button id="machine">Предложить перевод</button><button id="save" class="primary">Сохранить</button></div>
+      <p class="description" id="explain">Введи перевод вручную или запроси подсказки у встроенного переводчика Chrome. При первом запуске Chrome может скачать языковые пакеты. Проверь варианты перед сохранением.</p>
+    </div>
+    <p id="notice" role="status" hidden></p>
+  </section>
+  <footer>
+    <div><strong>Встроенный словарь</strong> · <span id="size"></span> · <span id="build"></span></div>
+    <p>Правки хранятся в этом профиле Chrome и применяются сразу. Фильтр может пропустить часть надписей или принять имя устройства за подпись. Проверь список перед отправкой кому-либо.</p>
+  </footer>
+</main>
+</body></html>

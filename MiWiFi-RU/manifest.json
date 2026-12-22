@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "MiWiFi RU · Redmi AC2100",
+  "short_name": "MiWiFi RU",
+  "version": "1.3.0",
+  "description": "Русское меню для Redmi AC2100 на 192.168.31.1. Локальный словарь и редактор перевода.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage"],
+  "action": { "default_title": "MiWiFi RU — проверить перевод этой вкладки" },
+  "background": { "service_worker": "open.js" },
+  "icons": { "16": "icon16.png", "32": "icon32.png", "48": "icon48.png", "128": "icon128.png" },
+  "content_scripts": [{
+    "matches": ["http://192.168.31.1/*", "https://192.168.31.1/*"],
+    "css": ["layout.css"],
+    "js": ["dictionary.js", "translate.js", "content.js"],
+    "run_at": "document_start",
+    "all_frames": true
+  }],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}
