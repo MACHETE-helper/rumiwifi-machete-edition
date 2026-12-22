@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "MiWiFi RU · Redmi AC2100",
   "short_name": "MiWiFi RU",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Русское меню для Redmi AC2100 на 192.168.31.1. Локальный словарь и редактор перевода.",
   "minimum_chrome_version": "116",
   "permissions": ["storage"],

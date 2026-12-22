@@ -1,14 +1,15 @@
 "use strict";
 (() => {
   if (location.hostname !== "192.168.31.1") return;
-  const SKIP = [
+  const DEVICE_NAME="#deviceName,.device-name,.deviceName,.devname,.dev-name,.device .name,.devices .name,.device-list .name";
+  const SKIP_TREE = [
     "script","style","noscript","template","textarea","pre","code","kbd","samp","svg","canvas",
-    "[contenteditable]:not([contenteditable=false])","[translate=no]",".notranslate","[data-ssid]","[data-user-value]","#deviceName",
-    ".ssid",".wifi-ssid",".ssid-value",".device-name",".deviceName",".devname",
-    ".dev-name",".device .name",".devices .name",".device-list .name",
+    "[contenteditable]:not([contenteditable=false])","[translate=no]",".notranslate","[data-ssid]","[data-user-value]",
+    ".ssid",".wifi-ssid",".ssid-value",
     "#ssid",".hostname",".host-name",".mac-address",".ip-address",
     ".password-value",".serial-number",".deviceid",".sn-value",".user-name",".username",".log-content"
   ].join(",");
+  const SKIP=SKIP_TREE+","+DEVICE_NAME;
   const ROUTER_NAME=".router-name,.routername,.routerName,#routername,#routerName,#router-name,.router_name,#router_name";
   const LOCATION_SCOPE=ROUTER_NAME+",#hd,#header,header,.profile,.router-info,.router-location,.router-location-name,.router-place,.router-hd,.topbar,.router,.map-label,.mod-map,.topology,.router-status,.router-state,#router,#map,.map-router,#mapRouter,[id*='router' i],[class*='router-' i]";
   const NETWORK_NAME=".wifi-name,.wifiName,.ssid-name,#wifiName";
@@ -32,6 +33,10 @@
     if (!pair && !MiRu.han.test(input) && !(speed && /^Mbps$/i.test(input.trim()))) return;
     const raw = pair && pair.output === input ? pair.input : input;
     let output = MiRu.render(raw, wifi, speed, zone);
+    if (field==="text" && output.trim()==="Доступ в интернет" &&
+        /^(访问外网|访问互联网|上网权限)$/.test(MiRu.clean(raw))) {
+      output=accessHeading(node.parentElement,output);
+    }
     if (afterOffset && output!==raw && !/^\s/.test(output)) output=" "+output;
     if (field==="text" && /^当前使用的mac地址是:?$/i.test(MiRu.clean(raw)) && output.trim()!==raw.trim()) {
       output=output.trimEnd().replace(/:?$/,": ");
@@ -49,6 +54,37 @@
     } else if (fields) fields.delete(field);
   }
 
+  function accessHeading(el,caption) {
+    const heading=el.closest("th,[role=columnheader],.panel-title,.mod-hd,.hd,.device-list,.devices,#devices,.device-hd,.list-hd");
+    if (!heading) {
+      const width=el.getBoundingClientRect().width;
+      const group=el.parentElement;
+      const nearby=group && group.childElementCount<=5 && !group.matches("body,form") &&
+        /连网设备|联网设备|Устройства Wi-Fi|Проводные устройства/.test(group.textContent);
+      if (!nearby && (!width || width>128))return caption;
+    }
+    if(!el.hasAttribute("title"))el.title=caption.trim();
+    el.setAttribute("data-mi-ru-access","");
+    return caption.replace("Доступ в интернет","Интернет");
+  }
+  function deviceMarker(node,el,name) {
+    const marked=MiRu.deviceLabel(node.data);
+    if(marked!==node.data) {
+      node.data=marked;
+      applied++;
+      return true;
+    }
+    // Only allow a separate label after the name or the divider. An actual
+    // device called 本机, even in an inner span, keeps its name.
+    if(!name || !/^本[机機]$/.test(node.data.trim()))return false;
+    const before=node.previousSibling || (el!==name && el.previousSibling);
+    if(!before || !before.textContent.trim())return false;
+    if(el===name && !/[|｜丨]\s*$/.test(before.textContent))return false;
+    const space=/\s$/.test(before.textContent) || /^\s/.test(node.data) ? "" : " ";
+    node.data=space+node.data.replace(/本[机機]/,word=>MiRu.render(word));
+    applied++;
+    return true;
+  }
   function useLocation(node,el) {
     // Only a known, parenthesised location at the end. Preserve the whole name,
     // even when it is Chinese or includes brackets of its own.
@@ -125,6 +161,7 @@
   }
   function wifiCaption(node) {
     // Keep the SSID byte-for-byte, even if it looks like a UI term.
+    if (/^\s*Имя сети Wi-Fi\s*[:：]/i.test(node.data))return true;
     const prefix=/^(\s*)wi[\s‐‑–-]*fi\s*名称\s*[:：]([ \t\u00a0]?)/i;
     if (!prefix.test(node.data))return false;
     node.data=node.data.replace(prefix,(_,pre)=>pre+"Имя сети Wi-Fi: ");
@@ -184,12 +221,15 @@
     const chinese=MiRu.han.test(node.data);
     const ascii=!chinese && /^(?:Mbps|SN|(?:2\.4|[56])G(?:Hz)?|MU-MIMO\s*\/\s*Beamforming)$/i.test(node.data.trim());
     const zoneLabel=zoneStart.test(node.data);
-    if ((!chinese && !changes.has(node) && !ascii && !zoneLabel) || el.closest(SKIP))return;
+    if ((!chinese && !changes.has(node) && !ascii && !zoneLabel) || el.closest(SKIP_TREE))return;
     const choice = el.closest("option");
     if (choice && !choice.hasAttribute("value")) { onChoice(choice); return; }
     if (isWifiValue(node))return;
-    if (chinese && wifiCaption(node))return;
+    const name=el.closest(DEVICE_NAME);
+    if (!name && chinese && wifiCaption(node))return;
     if(el.closest(NETWORK_NAME))return;
+    if (!choice && chinese && /本[机機]\s*$/.test(node.data) && !el.closest(ROUTER_NAME) && deviceMarker(node,el,name))return;
+    if (name)return;
     if (chinese && (el.closest(LOCATION_SCOPE) || /[（(]\s*(?:家|家庭|家里|公司|办公室|其他|其它)\s*[）)]\s*$/.test(node.data)) && useLocation(node,el)) return;
     if (el.closest(ROUTER_NAME)) return;
     if (zoneLabel)markZone(el);
@@ -262,11 +302,11 @@
   function scan(root) {
     if (root.nodeType===Node.TEXT_NODE) { onText(root); return; }
     if (root.nodeType===Node.ELEMENT_NODE) {
-      if (root.closest(SKIP)) return;
+      if (root.closest(SKIP_TREE)) return;
       onElement(root);
     }
     const it = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{
-      acceptNode(n) {return n.nodeType===1 && n.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;}
+      acceptNode(n) {return n.nodeType===1 && n.matches(SKIP_TREE) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;}
     });
     let n;
     while((n=it.nextNode())) {

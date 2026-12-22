@@ -1,3 +1,10 @@
+/* Keep the permission column centred above the original switch. */
+[data-mi-ru-access] {
+  text-align: center !important;
+  font-size: 14px !important;
+  white-space: nowrap !important;
+}
+
 /* Range captions share a narrow field with a 1–3 digit IPv4 suffix.
    Only position the original caption. Do not resize or replace the control. */
 [data-mi-ru-range] {

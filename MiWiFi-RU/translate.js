@@ -72,6 +72,11 @@ const MiRu = (() => {
     }
     return chunks.join(" ");
   }
+  // Preserve the device name verbatim. Only the trailing MiWiFi marker is UI.
+  function deviceLabel(text) {
+    return text.replace(/\s*[|｜丨]\s*(本机|本機)(\s*)$/u,
+      (_,key,end)=>" | "+lookup(key)+end);
+  }
   function render(source, wifi=false, speed=false, inZone=false) {
     const txt = source.trim();
     if (!txt || txt.length > 1200) return source;
@@ -141,5 +146,5 @@ const MiRu = (() => {
     if (!out) return source;
     return source.slice(0,source.indexOf(txt)) + out + source.slice(source.indexOf(txt)+txt.length);
   }
-  return {render, fill, validSource, validTarget, clean, han, size:book.size};
+  return {render, deviceLabel, fill, validSource, validTarget, clean, han, size:book.size};
 })();

@@ -70,6 +70,17 @@ test("Context, dynamic numbers and mixed-language labels", () => {
   for (const [zh, ru] of cases) assert.equal(MiRu.render(zh), ru, zh);
 });
 
+test("Current-device markers preserve names, separators and nearby labels", () => {
+  assert.equal(MiRu.render("本机"), "Это устройство");
+  assert.equal(MiRu.render("本机MAC地址"), "MAC-адрес этого устройства");
+  assert.equal(MiRu.render("访问外网"), "Доступ в интернет");
+  assert.equal(MiRu.deviceLabel("Lab-PC | 本机"), "Lab-PC | Это устройство");
+  assert.equal(MiRu.deviceLabel("我的电脑｜本機"), "我的电脑 | Это устройство");
+  assert.equal(MiRu.deviceLabel("Lab | A | 本机"), "Lab | A | Это устройство");
+  assert.equal(MiRu.deviceLabel("Lab | 本机MAC地址"), "Lab | 本机MAC地址");
+  assert.equal(MiRu.deviceLabel("本机"), "本机");
+});
+
 test("Review filter rejects address, account and HTML-like strings", () => {
   for (const s of ["设备: 02:00:00:00:00:11", "IP地址:192.0.2.15", "设备名 MyPhone",
     "配置 user@example.invalid", "标签 <b>", "登录 /cgi-bin/luci/;stok=example"]) {
