@@ -81,6 +81,25 @@ test("Current-device markers preserve names, separators and nearby labels", () =
   assert.equal(MiRu.deviceLabel("本机"), "本机");
 });
 
+test("Backup dialog and log upload notifications on Redmi AC2100", () => {
+  const cases = [
+    ["备份路由器设置", "Копия настроек роутера"],
+    ["可选备份", "Что включить в копию"],
+    ["wifi设置(wifi名称和密码等)", "Настройки Wi-Fi (имя сети и пароль)"],
+    ["Wi-Fi 设置（Wi-Fi 名称和密码等）", "Настройки Wi-Fi (имя сети и пароль)"],
+    ["上网设置(拨号方式和宽带账号密码等)", "Тип подключения, логин и пароль"],
+    ["上网设置（拨号方式和宽带帐号密码等）", "Тип подключения, логин и пароль"],
+    ["DHCP服务和局域网IP设置", "DHCP и локальный IP-адрес"],
+    ["路由器名和管理密码", "Имя роутера и пароль администратора"],
+    ["开始备份", "Создать копию"],
+    ["提示信息", "Уведомление"],
+    ["日志上传成功", "Журнал успешно отправлен."],
+    ["日志上传失败。", "Не удалось отправить журнал."],
+    ["上传日志成功", "Журнал отправлен"]
+  ];
+  for (const [zh, ru] of cases) assert.equal(MiRu.render(zh), ru, zh);
+});
+
 test("Review filter rejects address, account and HTML-like strings", () => {
   for (const s of ["设备: 02:00:00:00:00:11", "IP地址:192.0.2.15", "设备名 MyPhone",
     "配置 user@example.invalid", "标签 <b>", "登录 /cgi-bin/luci/;stok=example"]) {
